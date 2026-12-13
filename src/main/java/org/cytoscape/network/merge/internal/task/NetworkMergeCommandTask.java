@@ -119,6 +119,14 @@ public class NetworkMergeCommandTask extends AbstractTask implements ObservableT
 		)
 	public boolean inNetworkMerge = true;
 
+	@Tunable(
+				description = "Make merged list values unique", context=Tunable.NOGUI_CONTEXT,
+				longDescription="If true (the default), duplicate values are removed when merging list columns. "
+						+ "If false, the list values from each source are simply concatenated.",
+				exampleStringValue = "true"
+		)
+	public boolean uniqueListItems = true;
+
 	//--------------------------------------------------------------------------------------
 	private CyServiceRegistrar registrar;
 
@@ -183,7 +191,7 @@ public class NetworkMergeCommandTask extends AbstractTask implements ObservableT
 
 		nmTask = new NetworkMergeTask(registrar, netName,
 				matchingAttribute,	nodeAttributeMapping, edgeAttributeMapping, networkAttributeMapping,
-				networkList, op, useDiference, conflictCollector, inNetworkMerge, nodesOnly);
+				networkList, op, useDiference, conflictCollector, inNetworkMerge, nodesOnly, uniqueListItems);
 
 		TaskManager<?,?> tm = registrar.getService(SynchronousTaskManager.class);
 		tm.execute(new TaskIterator(nmTask));
@@ -399,6 +407,7 @@ public class NetworkMergeCommandTask extends AbstractTask implements ObservableT
 		System.out.println("edgeMergeMap: " + edgeMergeMap);
 		System.out.println("operation: " + operation.getSelectedValue());
 		System.out.println("nodesOnly: " + (nodesOnly ? "T" : "F"));
+		System.out.println("uniqueListItems: " + (uniqueListItems ? "T" : "F"));
 	}
 
 	//---------------------------------------------------------------------

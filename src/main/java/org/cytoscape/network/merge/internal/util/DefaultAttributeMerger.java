@@ -33,6 +33,8 @@ import org.cytoscape.model.subnetwork.CyRootNetwork;
 import org.cytoscape.network.merge.internal.conflict.AttributeConflictCollector;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -43,9 +45,19 @@ import java.util.Map;
 public class DefaultAttributeMerger implements AttributeMerger {
 
 	protected final AttributeConflictCollector conflictCollector;
+	protected final boolean uniqueListItems;
 
 	public DefaultAttributeMerger(final AttributeConflictCollector conflictCollector) {
+		this(conflictCollector, true);
+	}
+
+	/**
+	 * @param uniqueListItems if true, duplicate values are removed when merging list columns;
+	 *                        if false, list values are simply concatenated (CYTOSCAPE-13140)
+	 */
+	public DefaultAttributeMerger(final AttributeConflictCollector conflictCollector, final boolean uniqueListItems) {
 		this.conflictCollector = conflictCollector;
+		this.uniqueListItems = uniqueListItems;
 	}
 
 	@Override
@@ -117,9 +129,11 @@ public class DefaultAttributeMerger implements AttributeMerger {
 				// TODO: use a conflict handler to handle this part?
 				ColumnType plainType = colType.toPlain();
 
-				List l2 = cyRow.getList(column.getName(), plainType.getType());
-				if (l2 == null) {
-					l2 = new ArrayList<Object>();
+				final List<?> current = cyRow.getList(column.getName(), plainType.getType());
+				// LinkedHashSet keeps the original order and makes the duplicate check O(1)
+				final Collection<Object> l2 = uniqueListItems ? new LinkedHashSet<>() : new ArrayList<>();
+				if (current != null) {
+					l2.addAll(current);
 				}
 
 				if (!fromColType.isList()) {
@@ -129,39 +143,24 @@ public class DefaultAttributeMerger implements AttributeMerger {
 						if (plainType != fromColType) {
 							o1 = plainType.castService(o1);
 						}
-
-						if (!l2.contains(o1)) {
-							l2.add(o1);
-						}
-
-						if (!l2.isEmpty()) {
-							cyRow.set(column.getName(), l2);
-						}
+						l2.add(o1);
 					}
 				} else { // from list
 					final ColumnType fromPlain = fromColType.toPlain();
 					final List<?> list = fromCyRow.getList(fromColumn.getName(), fromPlain.getType());
 					if(list == null)
 						continue;
-					
+
 					for (final Object listValue:list) {
 						if(listValue == null)
 							continue;
-						
-						final Object validValue;
-						if (plainType != fromColType) {
-							validValue = plainType.castService(listValue);
-						} else {
-							validValue = listValue;
-						}
-						if (!l2.contains(validValue)) {
-							l2.add(validValue);
-						}
+
+						l2.add(plainType != fromPlain ? plainType.castService(listValue) : listValue);
 					}
 				}
 
 				if(!l2.isEmpty()) {
-					cyRow.set(column.getName(), l2);
+					cyRow.set(column.getName(), new ArrayList<>(l2));
 				}
 			}
 		}

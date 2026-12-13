@@ -74,6 +74,7 @@ public class NetworkMergeTask extends AbstractTask implements ObservableTask {
 
 	private boolean inNetworkMerge;
 	private boolean nodesOnly;
+	private boolean uniqueListItems = true;
 
 	private final CyNetworkFactory cnf;
 	private final CyNetworkManager networkManager;
@@ -95,6 +96,25 @@ public class NetworkMergeTask extends AbstractTask implements ObservableTask {
 			final List<CyNetwork> selectedNetworkList, final Operation operation,
 			final boolean subtractOnlyUnconnectedNodes, final AttributeConflictCollector conflictCollector,
 			final boolean inNetworkMerge, final boolean nodesOnly) {
+		this(serviceRegistrar, networkName, matchingAttribute, nodeAttributeMapping, edgeAttributeMapping,
+				networkAttributeMapping, selectedNetworkList, operation, subtractOnlyUnconnectedNodes,
+				conflictCollector, inNetworkMerge, nodesOnly, true);
+	}
+
+	/**
+	 * Constructor.<br>
+	 *
+	 * @param uniqueListItems if true, duplicate values are removed when merging list columns;
+	 *                        if false, list values are concatenated
+	 */
+	public NetworkMergeTask( final CyServiceRegistrar serviceRegistrar,
+			final String networkName, final MatchingAttribute matchingAttribute,
+			final AttributeMapping nodeAttributeMapping, final AttributeMapping edgeAttributeMapping,
+			final AttributeMapping networkAttributeMapping,
+			final List<CyNetwork> selectedNetworkList, final Operation operation,
+			final boolean subtractOnlyUnconnectedNodes, final AttributeConflictCollector conflictCollector,
+			final boolean inNetworkMerge, final boolean nodesOnly, final boolean uniqueListItems) {
+		this.uniqueListItems = uniqueListItems;
 		this.serviceRegistrar = serviceRegistrar;
 		this.selectedNetworkList = selectedNetworkList;
 		this.operation = operation;
@@ -140,7 +160,7 @@ public class NetworkMergeTask extends AbstractTask implements ObservableTask {
 
 		taskMonitor.setStatusMessage("Merging networks...");
 		final AttributeValueMatcher attributeValueMatcher = new DefaultAttributeValueMatcher();
-		final AttributeMerger attributeMerger = new DefaultAttributeMerger(conflictCollector);
+		final AttributeMerger attributeMerger = new DefaultAttributeMerger(conflictCollector, uniqueListItems);
 
 		this.networkMerge = new AttributeBasedNetworkMerge(matchingAttribute, nodeAttributeMapping, edgeAttributeMapping,
 		    networkAttributeMapping, attributeMerger, attributeValueMatcher, taskMonitor);

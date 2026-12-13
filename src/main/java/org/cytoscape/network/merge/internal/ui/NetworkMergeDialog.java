@@ -129,6 +129,7 @@ public class NetworkMergeDialog extends JDialog {
 	private JCheckBox idMappingCkb;
 	private JCheckBox inNetMergeCkb;
 	private JCheckBox NodesOnly;
+	private JCheckBox uniqueListItemsCkb;
 	private JPanel buttonPnl;
 	private JButton cancelBtn;
 	private JButton okBtn;
@@ -700,6 +701,7 @@ public class NetworkMergeDialog extends JDialog {
 					.addComponent(getMergeAttrTp(), DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
 					.addComponent(getInNetMergeCkb())
 					.addComponent(getNodesOnly())
+					.addComponent(getUniqueListItemsCkb())
 			);
 			layout.setVerticalGroup(layout.createSequentialGroup()
 					.addComponent(matchingColumnsLbl)
@@ -709,6 +711,7 @@ public class NetworkMergeDialog extends JDialog {
 					.addComponent(getMergeAttrTp(), DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
 					.addComponent(getInNetMergeCkb())
 					.addComponent(getNodesOnly())
+					.addComponent(getUniqueListItemsCkb())
 			);
 		}
 
@@ -870,6 +873,18 @@ public class NetworkMergeDialog extends JDialog {
 	
 		return NodesOnly;
 	}
+
+	private JCheckBox getUniqueListItemsCkb() {
+		if (uniqueListItemsCkb == null) {
+			uniqueListItemsCkb = new JCheckBox("Make merged list column values unique");
+			uniqueListItemsCkb.setToolTipText(
+					"<html>If checked, duplicate values are removed when merging list columns.<br>"
+					+ "If unchecked, the list values from each network are concatenated.</html>");
+			uniqueListItemsCkb.setSelected(true);
+		}
+		return uniqueListItemsCkb;
+	}
+
 	private JPanel getButtonPnl() {
 		if (buttonPnl == null) {
 			buttonPnl = LookAndFeelUtil.createOkCancelPanel(getOkBtn(), getCancelBtn());
@@ -896,7 +911,8 @@ public class NetworkMergeDialog extends JDialog {
 					final NetworkMergeTask nmTask = new NetworkMergeTask(serviceRegistrar, netName, matchingAttr,
 							nodeAttrMapping, edgeAttrMapping, netAttrMapping, selectedNetData.getNetworkList(),
 							getOperation(), getDifference1Btn().isSelected(), conflictCollector,
-							getInNetMergeCkb().isSelected(), getNodesOnly().isSelected());
+							getInNetMergeCkb().isSelected(), getNodesOnly().isSelected(),
+							getUniqueListItemsCkb().isSelected());
 
 					final TaskIterator ti = new TaskIterator(nmTask);
 
