@@ -59,7 +59,8 @@ public class DefaultAttributeConflictHandler implements AttributeConflictHandler
 				final CyRow fromRow = fromColumn.getTable().getRow(from.getSUID());
 				
 				// TODO figure out which network to be using
-				String fromValue = fromRow.get(fromColumn.getName(), String.class);
+				// The source column may have another type, e.g. Integer IDs merged with String IDs
+				Object fromValue = fromRow.get(fromColumn.getName(), fromColumn.getType());
 				if (fromValue != null) {
 					values.add(fromValue.toString());
 				}

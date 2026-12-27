@@ -31,6 +31,7 @@ import org.cytoscape.work.TaskMonitor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  *
@@ -58,7 +59,7 @@ public class HandleConflictsTask extends AbstractTask {
 		taskMonitor.setStatusMessage("Handle conflicts.\n\nIt may take a while.\nPlease wait...");
 		taskMonitor.setProgress(0.0d);
 
-		int nBefore = conflictCollector.getMapToGOAttr().size();
+		int nBefore = countConflicts();
 
 		List<AttributeConflictHandler> conflictHandlers = new ArrayList<AttributeConflictHandler>();
 
@@ -75,10 +76,14 @@ public class HandleConflictsTask extends AbstractTask {
 		AttributeConflictManager conflictManager = new AttributeConflictManager(conflictCollector,conflictHandlers);
 		conflictManager.handleConflicts();
 
-		int nAfter = conflictCollector.getMapToGOAttr().size();
+		int nAfter = countConflicts();
 
 		taskMonitor.setProgress(1.0d);
 		taskMonitor.setStatusMessage("Successfully handled " + (nBefore-nAfter) + " table column conflicts. "
 					      + nAfter+" conflicts remains.");
+	}
+
+	private int countConflicts() {
+		return conflictCollector.getMapToGOAttr().values().stream().mapToInt(Set::size).sum();
 	}
 }

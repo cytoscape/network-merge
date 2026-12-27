@@ -29,6 +29,8 @@ import org.cytoscape.model.CyColumn;
 
 import java.util.Map;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Collect attribute conflicts
@@ -75,12 +77,11 @@ public class AttributeConflictCollectorImpl implements AttributeConflictCollecto
         }
 
         @Override
-        public Map<CyIdentifiable,CyColumn> getMapToGOAttr() {
-                Map<CyIdentifiable,CyColumn> mapToGOAttr = new HashMap<CyIdentifiable,CyColumn>();
+        public Map<CyIdentifiable,Set<CyColumn>> getMapToGOAttr() {
+                Map<CyIdentifiable,Set<CyColumn>> mapToGOAttr = new HashMap<CyIdentifiable,Set<CyColumn>>();
                 for (Map.Entry<CyIdentifiable,Map<CyColumn,Conflicts>> entry : mapToGOToAttrConflicts.entrySet()) {
-                        CyIdentifiable go = entry.getKey();
-                        for (CyColumn attr : entry.getValue().keySet()) {
-                                mapToGOAttr.put(go,attr);
+                        if (!entry.getValue().isEmpty()) {
+                                mapToGOAttr.put(entry.getKey(), new HashSet<CyColumn>(entry.getValue().keySet()));
                         }
                 }
 
