@@ -28,6 +28,7 @@ import org.cytoscape.model.CyIdentifiable;
 import org.cytoscape.model.CyColumn;
 
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Collect attribute conflicts
@@ -43,9 +44,9 @@ public interface AttributeConflictCollector {
 
         /**
          *
-         * @return all map of to node id to attribute
+         * @return map of each node, edge or network with conflicts to all of its conflicting attributes
          */
-        public Map<CyIdentifiable,CyColumn> getMapToGOAttr();
+        public Map<CyIdentifiable,Set<CyColumn>> getMapToGOAttr();
 
         /**
          * Get conflicts for a specific toID and toAttribute

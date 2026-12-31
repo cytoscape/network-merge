@@ -27,6 +27,7 @@ package org.cytoscape.network.merge.internal.conflict;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.cytoscape.model.CyIdentifiable;
 import org.cytoscape.model.CyColumn;
@@ -55,19 +56,20 @@ public class AttributeConflictManager {
         public void handleConflicts() {
                 // System.out.println("Handling conflicts");
 
-                Map<CyIdentifiable,CyColumn> mapToIDToAttr = conflictCollector.getMapToGOAttr();
-                for (Map.Entry<CyIdentifiable,CyColumn> entryToIDToAttr : mapToIDToAttr.entrySet()) {
-                        CyIdentifiable toID = entryToIDToAttr.getKey();
-                        CyColumn toAttr = entryToIDToAttr.getValue();
-                        // System.out.println("Looking at conflicts for "+toID+":"+toAttr.getName());
-                        Map<CyIdentifiable,CyColumn> mapFromIDFromAttr = conflictCollector.getConflicts(toID, toAttr);
-                        // for (CyIdentifiable id: mapFromIDFromAttr.keySet()) {
-                        //   System.out.println("....."+id+":"+mapFromIDFromAttr.get(id).getName()+" conflicts");
-                        // }
-                        for (AttributeConflictHandler handler : conflictHandlers) {
-                                if (handler.handleIt(toID,toAttr,mapFromIDFromAttr)) {
-                                        conflictCollector.removeConflicts(toID, toAttr);
-                                        break;
+                Map<CyIdentifiable,Set<CyColumn>> mapToIDToAttrs = conflictCollector.getMapToGOAttr();
+                for (Map.Entry<CyIdentifiable,Set<CyColumn>> entryToIDToAttrs : mapToIDToAttrs.entrySet()) {
+                        CyIdentifiable toID = entryToIDToAttrs.getKey();
+                        for (CyColumn toAttr : entryToIDToAttrs.getValue()) {
+                                // System.out.println("Looking at conflicts for "+toID+":"+toAttr.getName());
+                                Map<CyIdentifiable,CyColumn> mapFromIDFromAttr = conflictCollector.getConflicts(toID, toAttr);
+                                // for (CyIdentifiable id: mapFromIDFromAttr.keySet()) {
+                                //   System.out.println("....."+id+":"+mapFromIDFromAttr.get(id).getName()+" conflicts");
+                                // }
+                                for (AttributeConflictHandler handler : conflictHandlers) {
+                                        if (handler.handleIt(toID,toAttr,mapFromIDFromAttr)) {
+                                                conflictCollector.removeConflicts(toID, toAttr);
+                                                break;
+                                        }
                                 }
                         }
                 }
